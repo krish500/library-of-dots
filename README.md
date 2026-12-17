@@ -2,6 +2,8 @@
 
 A pixel library with every picture you can make out of 256 dots.
 
+**Try it: [krish500.github.io/library-of-dots](https://krish500.github.io/library-of-dots/)**
+
 I made this for fun, with Claude. It's not for a class or a job, I just think the idea is really cool.
 
 ## The idea
@@ -35,7 +37,7 @@ I don't have the answers. I just like thinking about it, and this was a fun way 
 
 Nothing is actually stored. Every picture is just a 256-bit number, and some reversible math turns that number into a room, wall, shelf, box and card. Run it backwards and you get the same picture back.
 
-To try it, download `index.html` and open it in your browser.
+The whole thing is one file, `index.html`.
 
 ## Credit
 
