@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Library of dots</title>
+<meta name="description" content="A top-down pixel-art library holding every possible 16 by 16 dot picture, in the spirit of the Library of Babel. Walk between bookcases, take out any card, go through doors to endless other rooms, and talk to three people about possibility, choice and meaning. An easel finds the shelf for anything you draw, and a theory page explains the idea with diagrams and links to research.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&family=Pixelify+Sans:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc2d4,#2a0716);--ink:light-dark(#3b0a1e,#ffdbe5);--board:light-dark(#3b0a1e,#14030a);--off:light-dark(#5a1b35,#34101f);--dot:#ffe9ef;--hot:#ffd23f;--btn:light-dark(#fff0f4,#471329)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pixelify Sans","DM Sans",monospace;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:28px}p{margin:0;max-width:62ch}
+button,input,select,.file{font:600 16px "DM Sans",system-ui,sans-serif;color:var(--ink);background:var(--btn);border:0;border-radius:10px;min-height:44px;padding:8px 14px}
+button,.file{cursor:pointer}input[type=text]{font-weight:400;width:100%}
+.main{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+html,body{height:100%}[hidden]{display:none!important}
+#mus{position:fixed;inset:0;overflow:hidden;background:#2b1a33;color:#2b1a33;font-family:"Pixelify Sans","DM Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#view{width:100%;height:100%;display:block;touch-action:none;image-rendering:pixelated;cursor:pointer}
+#shade{position:absolute;inset:0;background:#2b1a33;opacity:0;transition:opacity .2s;pointer-events:none}
+#mus button{font-family:inherit;font-size:17px;background:#ffc94a;color:#2b1a33;border-radius:0;border:3px solid #2b1a33;box-shadow:inset -3px -3px #e09c2b;padding:6px 12px}
+#mus button:active{box-shadow:inset 3px 3px #e09c2b}
+.win{position:absolute;background:#fffaf0;border:4px solid #2b1a33;box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 5px #e8517a;padding:14px 16px}
+#plate{left:10px;top:10px;padding:9px 14px;pointer-events:none}#plate h1{font-size:21px}#plate div{font-size:16px;line-height:1.3}
+#nav{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+#pad{position:absolute;left:16px;bottom:22px;width:132px;height:132px;touch-action:none;--c:#fffaf0}
+#pad::before,#pad::after{content:"";position:absolute;background:#fffaf0e6;border:4px solid #2b1a33}#pad::before{inset:44px 0}#pad::after{inset:0 44px}#pad i{position:absolute;z-index:1;inset:48px;background:#e8517a}
+#pad[data-d=up] i{top:8px}#pad[data-d=down] i{bottom:8px}#pad[data-d=left] i{left:8px}#pad[data-d=right] i{right:8px}
+#btnA{position:absolute;right:22px;bottom:48px;width:76px;height:76px;font-size:30px!important;z-index:3}
+.sheet{left:8px;right:8px;bottom:8px;display:grid;gap:8px;z-index:2;max-width:620px;margin:auto}
+.sheet h2{font-family:inherit;font-size:22px;flex:1}.sheet p{font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+#talk{cursor:pointer;min-height:132px;align-content:start;padding-right:104px}#talkt{font-size:19px!important}#talk b{color:#b3264f;font-size:18px}
+#talk:not([hidden])~#btnA{bottom:36px}
+#traycards{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:5px;overflow-y:auto;max-height:30vh;grid-auto-rows:max-content}#traycards button{padding:4px;background:#fff;box-shadow:none;border-width:2px}#traycards svg{display:block;width:100%;aspect-ratio:1}
+#big{position:absolute;left:50%;top:44%;width:min(72vw,40vh,360px);aspect-ratio:1;transform:translate(-50%,-50%);image-rendering:pixelated;border:6px solid #2b1a33;outline:6px solid #ffc94a;z-index:1}
+@media(max-width:500px){#big{top:41%}}
+.pop{animation:pop .45s steps(6)}@keyframes pop{from{transform:translate(-50%,40%) scale(.1)}}
+#toast{position:absolute;left:50%;top:104px;transform:translateX(-50%);z-index:4;font-size:18px;width:max-content;max-width:88vw;text-align:center;pointer-events:none}
+#keys{position:absolute;left:10px;bottom:10px;font-size:16px;padding:8px 14px;pointer-events:none;display:none}
+@media(hover:hover) and (pointer:fine){#pad,#btnA{display:none}#keys{display:block}#talk{padding-right:16px}}
+#desk,#theory{position:fixed;inset:0;overflow:auto}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px max(16px,calc((100vw - 1148px)/2))}
+</style>
+<div id="mus"><canvas id="view" aria-label="Pixel world. Arrow keys walk, Enter talks or looks. The desk button opens a version without the world."></canvas>
+<div id="keys" class="win">Arrows or click to walk, Enter to talk and look</div>
+<div id="plate" class="win"><h1>Library of dots</h1><div id="place">Opening the doors</div></div>
+<div id="nav"><button id="toD">Draw something</button><button id="toT">Theory</button><button id="toS" hidden>Back to the start</button></div>
+<div id="pad" aria-hidden="true"><i></i></div>
+<canvas id="big" width="144" height="144" hidden></canvas>
+<div id="talk" class="win sheet" hidden><b id="talkn"></b><p id="talkt" aria-live="polite"></p></div>
+<button id="btnA" aria-label="Talk or look">A</button>
+<div id="tray" class="win sheet" hidden><div class="row"><h2 id="trayname"></h2><button id="trayx">Close</button></div><div class="row"><button id="ml" aria-label="Box to the left">←</button><button id="mr" aria-label="Box to the right">→</button><button id="mu" aria-label="Shelf above">↑</button><button id="md" aria-label="Shelf below">↓</button><p>64 cards inside</p></div><div id="traycards"></div></div>
+<div id="cardbar" class="win sheet" hidden><h2 id="cardname"></h2><p id="cardaddr"></p><div class="row"><button id="cardplay">Play it</button><button id="cardkeep">Keep it</button><button id="cardedit">Draw on it</button><button id="cardx">Put back</button></div></div>
+<div id="toast" class="win" role="status" hidden></div>
+<div id="shade"></div></div>
+<div id="desk" hidden><div class="bar row"><button data-v="">Library</button><button aria-current="page">Draw</button><button data-v="theory">Theory</button><button id="toA" class="main">Walk to this card</button></div>
+<style>
+.top{max-width:1180px;margin:auto;padding:20px 16px 32px;display:grid;gap:16px}
+#board{background:var(--board);border-radius:18px;padding:12px;display:grid;grid-template-columns:repeat(16,1fr);aspect-ratio:1;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#board i{margin:8%;border-radius:50%;background:var(--off)}
+#board i.on{background:var(--dot)}#board i.now{box-shadow:0 0 0 1px var(--hot)}#board i.on.now{background:var(--hot);transform:scale(1.15)}#board:focus-visible i.cur{outline:2px solid var(--hot)}
+.side{display:grid;gap:16px;align-content:start}
+#addr{font:17px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+label{font-weight:600}form{display:grid;gap:4px}form .row{flex-wrap:nowrap}
+input[type=range]{padding:0;background:none;accent-color:var(--ink);flex:1 1 110px}
+#msg{min-height:24px;font-weight:600}
+@media(min-width:820px){.top{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 36px;padding-top:32px}header{grid-column:1/-1}}
+</style>
+<main><section class="top">
+<header><h1>Drawing desk</h1><p style="margin-top:8px">Every picture 256 dots can make is already shelved here, and every picture is also a song. Tap the board to draw.</p></header>
+<div id="board" tabindex="0" role="application" aria-label="Dot board, 16 by 16. Arrow keys move, Enter switches a dot."></div>
+<div class="side">
+<div class="row"><button id="play" class="main">Play</button><button id="pull" class="main">Pull a card</button><select id="aisle" aria-label="Where to pull from"><option value="any">from anywhere</option><option value="creature" selected>from the creatures</option><option value="tune">from the tunes</option></select></div>
+<div class="row"><button id="undo">Undo</button><button id="clear">Clear</button><button id="inv">Invert</button><button id="keep">Keep it</button></div>
+<div class="row"><select id="voice" aria-label="Sound"><option value="triangle">Pluck</option><option value="sawtooth">Synth</option><option value="sine">Bell</option></select><label for="bpm">Speed</label><input id="bpm" type="range" min="60" max="180" value="112"></div>
+<div><label>This card lives at</label><div id="addr"></div><div class="row" style="margin-top:8px"><button id="copy">Copy address</button></div></div>
+<form id="wform"><label for="word">Find a word (up to 8 letters)</label><div class="row"><input id="word" type="text" maxlength="8" autocomplete="off"><button>Find</button></div></form>
+<form id="gform"><label for="go">Walk to an address</label><div class="row"><input id="go" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Go</button></div></form>
+<div><label for="photo">Find a photo as dots</label><input id="photo" type="file" accept="image/*" style="width:100%;margin-top:4px"></div>
+<div id="msg" role="status"></div>
+</div></section>
+<style>
+.shelf{background:var(--board);color:#ffdbe5;padding:32px max(16px,calc((100vw - 1148px)/2))}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px;margin:14px 0 30px}
+.cards button{background:#ffe9ef;color:#3b0a1e;padding:6px;display:grid;gap:4px;font-size:13px;justify-items:center}
+.cards svg{width:100%;display:block}.cards .here{background:var(--hot)}
+</style>
+<section class="shelf"><h2>Next to it on the shelf</h2><p style="margin-top:8px">Neighbours share a box and nothing else. Most of the library looks like this.</p><div class="cards" id="near"></div>
+<h2>Things you'd recognise</h2><p style="margin-top:8px">These always had an address. Cards you keep join them, saved in this browser.</p><div class="cards" id="known" style="margin-bottom:0"></div></section>
+</main></div>
+<div id="theory" hidden><div class="bar row"><button data-v="">Library</button><button data-v="draw">Draw</button><button aria-current="page">Theory</button></div><style>
+#theory article{max-width:1000px;margin:auto;padding:18px 16px 56px;display:grid;gap:18px}
+#theory article>section{background:#fffaf0;border:4px solid #2b1a33;box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 5px #e8517a;padding:22px;display:grid;gap:12px}
+#theory h2{font-size:28px}#theory h3{font-size:20px;margin:0;font-family:inherit;line-height:1.2}#theory p{line-height:1.5}
+#theory .fig{background:#f3dfd3;border:3px solid #2b1a33;padding:14px;display:grid;gap:10px}
+#theory .cap{font-size:15px}#theory a{color:#a01f48;font-weight:600;text-underline-offset:3px}
+#theory .src{border-top:3px dotted #c9a66a;padding-top:10px;font-size:16px}
+#all16{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;max-width:420px}#all16 svg,#flow svg{display:block;width:100%;background:#fff6ec;border:2px solid #2b1a33}
+#grow{display:grid;gap:6px}#grow div{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:8px}#grow b{background:#e8517a;color:#fff;padding:3px 8px;white-space:nowrap;justify-self:start;min-width:max-content}
+#flow{display:grid;grid-template-columns:110px auto 1fr auto 1fr;gap:10px;align-items:center}#flow>div{display:grid;gap:4px}#flow span{font-size:30px;line-height:1;color:#a01f48}#flow code{font:13px/1.35 ui-monospace,monospace;overflow-wrap:anywhere;background:#fff6ec;border:2px solid #2b1a33;padding:6px}
+.bits{display:flex;border:3px solid #2b1a33;color:#2b1a33;font-size:15px}.bits i{font-style:normal;padding:6px 4px;text-align:center;border-right:2px solid #2b1a33;overflow:hidden;white-space:nowrap}.bits i:last-child{border:0}
+#hunt{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}#theory #hunt button{padding:3px;min-height:0;background:#fff6ec;box-shadow:none;border-width:2px}#hunt svg{display:block;width:100%}#theory #hunt .hit{background:#ffc94a}
+#steps{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}#steps b{display:flex;border:3px solid #2b1a33}#steps i{font-style:normal;width:28px;text-align:center;background:#fff6ec;padding:4px 0}#steps i.c{background:#ffc94a}
+#pieces{display:grid;gap:8px}#pieces div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;border-bottom:2px dotted #c9a66a;padding-bottom:8px}#pieces div:last-child{border:0;padding:0}
+#half{display:flex;height:34px;border:3px solid #2b1a33;background:#fff6ec}#half i{border-right:2px solid #2b1a33}
+#theory .two{display:grid;gap:20px}#theory h3{margin-bottom:5px}#theory #half{margin-top:8px}#theory ul{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.45}
+@media(min-width:760px){#theory .two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;display:grid;gap:20px}}
+@media(max-width:620px){#flow{grid-template-columns:1fr}#flow>div:first-child{max-width:110px}#flow span{transform:rotate(90deg);justify-self:start;margin-left:40px}#theory article>section{padding:18px 16px}#grow div{grid-template-columns:96px 1fr}.bits .sm{font-size:0}}
+</style>
+<article>
+<section><h1>The theory, simply</h1><p>Take a few tiny pieces. Allow every way of combining them. You now have everything those pieces could ever make, including things nobody has thought of yet.</p><p>The catch is that you also have all the nonsense, and nothing tells you which is which.</p>
+<p class="src">The idea comes from Jorge Luis Borges and his 1941 story about a library of every possible book. Jonathan Basile built the text version at <a href="https://libraryofbabel.info/About.html">libraryofbabel.info</a> in 2015, and wrote a <a href="https://library.oapen.org/bitstream/20.500.12657/25433/1/1004662.pdf">free book about it</a>.</p></section>
+
+<section><h2>Small pieces, huge space</h2><p>With only 4 dots, you can see the whole library at once. Here is every picture a 2 by 2 grid can make:</p><div class="fig"><div id="all16"></div><p class="cap">All 16. Each extra dot doubles the count, so it gets out of hand fast. The bars are not to scale, because the last one would not fit in the universe:</p><div id="grow"></div></div></section>
+
+<section><h2>Nothing is stored</h2><p>On is 1 and off is 0, so a picture is already a number. Reversible arithmetic shuffles that number into an address. Run it backwards and the picture returns. This is the card you last opened:</p>
+<div class="fig"><div id="flow"><div><div id="thp"></div>Picture</div><span aria-hidden="true">⇄</span><div>Its number<code id="num"></code></div><span aria-hidden="true">⇄</span><div>Its address<code id="tha"></code></div></div></div>
+<p>Every picture has one address and every address has one picture. Mathematicians call that a bijection.</p></section>
+
+<section><h2>Finding is as hard as making</h2><p>This is the twist. To point at one card, the address has to carry as much information as the card itself.</p>
+<div class="fig"><div>The picture: 256 yes or no dots<div class="bits" style="background:#ffc94a"><i style="width:100%">256 bits</i></div></div><div>The address: also 256 bits<div class="bits" style="background:#8fd6f2"><i style="flex:120">room 240</i><i class="sm" style="flex:9">wall 2</i><i class="sm" style="flex:10">shelf 3</i><i class="sm" style="flex:10">box 5</i><i class="sm" style="flex:10">card 6</i></div></div><p class="cap">Room 240, wall 2, shelf 3, box 5, card 6. Small parts are drawn wider so you can see them.</p></div>
+<p>A heart has a pattern, so you can describe it in a word. Most cards have no pattern at all. Fewer than 1 in 1,000 could be shortened by more than 10 bits, whatever trick you use.</p>
+<p class="src">Read: <a href="https://people.csail.mit.edu/dmoshkov/courses/codes/shannon1948.pdf">Shannon, A Mathematical Theory of Communication (1948)</a>, which measures information by how many messages were possible. <a href="https://arxiv.org/pdf/0809.2754">Grünwald and Vitányi, Algorithmic information theory</a>, on why most strings cannot be compressed.</p></section>
+
+<section><h2>Meaning is not on the shelf</h2><p>One of these cards is not like the others. Tap it.</p><div class="fig"><div id="hunt"></div><p class="cap" id="huntm" role="status">The heart was planted here. Pulling cards at random, you would almost certainly never see one.</p></div>
+<p>To the library, the heart and the static are the same kind of thing: 256 dots and an address. The difference is in you. Shannon drew the same line in 1948 when he set meaning aside and measured only information.</p>
+<p class="src">Read: <a href="https://opus.lib.uts.edu.au/bitstream/10453/182461/2/A%20numerical%20evaluation%20of%20the%20Finite%20Monkeys%20Theorem.pdf">Woodcock and Falletta, the Finite Monkeys Theorem (2024)</a>. With endless time, random typing produces Shakespeare. In the lifetime of our universe, it does not.</p></section>
+
+<section><h2>The same idea is everywhere</h2><div class="fig" id="pieces"></div>
+<p>So how does nature find anything good in a space that big? It does not search all of it. Biologist John Maynard Smith compared it to a word game: change one letter at a time, and every step has to be a real word.</p>
+<div class="fig"><div id="steps"></div></div>
+<p class="src">Read: <a href="https://www.nature.com/articles/225563a0">Maynard Smith, Natural Selection and the Concept of a Protein Space (1970)</a>, or this <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7153927">free look back at it, 50 years on</a>.</p></section>
+
+<section><h2>How this applies to us</h2><p class="cap">These are ways of thinking about the theory. The papers do not prove them about life.</p>
+<div class="two"><div><h3>You will never see every option</h3><p>Nobody has the time, and neither does the universe. Missing most of it is not failing.</p></div><div><h3>Start from something that works</h3><p>You do not have to search everything. Take what you have, change one thing, keep it if it is better. WORD became GENE that way.</p></div>
+<div><h3>Every choice does real work</h3><p>One yes or no cuts the possibilities in half. Twenty of them can pick one thing out of a million.</p><div id="half" role="img" aria-label="A bar cut in half again and again"></div></div>
+<div><h3>More options is not the goal</h3><p>One <a href="https://faculty.washington.edu/jdb/345/345%20Articles/Iyengar%20&amp;%20Lepper%20(2000).pdf">famous study</a> found that too many choices can put people off. A <a href="https://abcwest.cogs.indiana.edu/pmwiki/pdf/scheibehenne.options.2010.pdf">later review of 50 experiments</a> found the average effect was close to zero and varied a lot. So the number of options may matter less than knowing what you care about.</p></div></div></section>
+
+<section><h2>Why this project matters</h2><p>It is not new research. It makes an old, strange idea something you can walk around in.</p><ul><li><b>It makes a huge number feel real.</b> "10 to the power of 77" means little. Finding your own name on a shelf, surrounded by static, means something.</li><li><b>It separates having everything from knowing anything.</b> Machines can now make endless text and images. This library already holds every picture its size, and it still needs someone to say which one matters.</li><li><b>It puts the choice back on you.</b> All the possibilities were always there. Stopping at one and saying "this one" is the part only a person adds.</li></ul></section>
+</article>
+</div>
+<style>
+:is(#desk,#theory){--bg:#b98058;--ink:#2b1a33;--board:#fff6ec;--off:#f3dfd3;--dot:#2b1a33;--hot:#e8336d;--btn:#ffc94a;color-scheme:light;color:#2b1a33;font-family:"Pixelify Sans","DM Sans",system-ui,sans-serif;font-size:17px;background:repeating-conic-gradient(#b98058 0 25%,#c48b61 0 50%) 0 0/64px 64px}
+:is(#desk,#theory) button,:is(#desk,#theory) select,:is(#desk,#theory) input{font-family:inherit;font-size:17px;color:#2b1a33;border-radius:0;border:3px solid #2b1a33}
+:is(#desk,#theory) button,:is(#desk,#theory) select{background:#ffc94a;box-shadow:inset -3px -3px #e09c2b}:is(#desk,#theory) button:active{box-shadow:inset 3px 3px #e09c2b}
+:is(#desk,#theory) select{appearance:none;-webkit-appearance:none;padding-right:34px;background:linear-gradient(#2b1a33,#2b1a33) right 12px center/10px 4px no-repeat,#ffc94a}
+:is(#desk,#theory) button.main{background:#e8517a;color:#fff;box-shadow:inset -3px -3px #b3264f}
+:is(#desk,#theory) input[type=text],:is(#desk,#theory) input[type=file]{background:#fff}:is(#desk,#theory) input[type=file]::file-selector-button{font:inherit;background:#f3dfd3;border:2px solid #2b1a33;color:#2b1a33}
+:is(#desk,#theory) input[type=range]{border:0;appearance:none;-webkit-appearance:none;background:linear-gradient(#2b1a33,#2b1a33) center/100% 6px no-repeat}
+:is(#desk,#theory) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:26px;background:#e8517a;border:3px solid #2b1a33}:is(#desk,#theory) input[type=range]::-moz-range-thumb{width:16px;height:20px;border-radius:0;background:#e8517a;border:3px solid #2b1a33}
+:is(#desk,#theory) :focus-visible{outline:3px solid #e8336d;outline-offset:2px}
+:is(#desk,#theory) .bar{background:#2b1a33;border-bottom:4px solid #ffc94a}
+:is(#desk,#theory) header,:is(#desk,#theory) .side,:is(#desk,#theory) .how div:not([id]){background:#fffaf0;border:4px solid #2b1a33;box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 5px #e8517a;padding:18px}
+:is(#desk,#theory) .side .row,:is(#desk,#theory) .side div,:is(#desk,#theory) .side form{padding:0;border:0;box-shadow:none}
+:is(#desk,#theory) .top{padding-top:18px}:is(#desk,#theory) #board{border-radius:0;border:6px solid #2b1a33;outline:6px solid #ffc94a;margin:6px;padding:6px;align-self:start;width:calc(100% - 12px)}
+:is(#desk,#theory) #board i{border-radius:0;margin:6%}:is(#desk,#theory) #board i.now{box-shadow:0 0 0 2px #ffc94a}:is(#desk,#theory) #board i.on.now{transform:none;background:#e8336d}
+:is(#desk,#theory) .shelf{background:#7a4a32;border-block:6px solid #2b1a33;box-shadow:inset 0 8px #a8734a;color:#fffaf0}
+:is(#desk,#theory) .cards{background:#3b2230;border:4px solid #2b1a33;padding:10px}:is(#desk,#theory) .cards button{background:#fff6ec;border-width:2px;box-shadow:none;font-size:15px}:is(#desk,#theory) .cards button:nth-child(5n+1){border-bottom:8px solid #e8517a}:is(#desk,#theory) .cards button:nth-child(5n+2){border-bottom:8px solid #ffc94a}:is(#desk,#theory) .cards button:nth-child(5n+3){border-bottom:8px solid #46ad66}:is(#desk,#theory) .cards button:nth-child(5n+4){border-bottom:8px solid #4fa8dd}:is(#desk,#theory) .cards button:nth-child(5n){border-bottom:8px solid #b277d6}:is(#desk,#theory) .cards .here{background:#ffc94a}
+:is(#desk,#theory) #msg:empty{display:none}
+</style>
+<style>.bar button[aria-current]{background:#fffaf0!important;box-shadow:none!important}.bar .main{margin-left:auto}@media(max-width:560px){.bar button{padding:6px 10px}.bar .main{margin-left:0}}</style>
+
+<script>
+{
+//LOGIC
+const B=256n,M=(1n<<B)-1n;
+const K=[0x9e3779b97f4a7c15f39cc0605cedc8341082276bf3a27251f86c6a11d0c18e95n,0xbf58476d1ce4e5b994d049bb133111ebd6e8feb86659fd93a0761d6478bd642fn,0xe7037ed1a0b428db8ebc6af09c88c6e3589965cc75374cc3c2b2ae3d27d4eb4fn];
+const inv=a=>{let x=1n;for(let i=0;i<9;i++)x=x*(2n-a*x)&M;return x},KI=K.map(inv),C=0x5bd1e995f1a3c7d92e6b40871d3f5a9cn;
+const mix=x=>{for(const k of K){x=(x*k+C)&M;x^=x>>128n}return x};
+const unmix=x=>{for(const k of [...KI].reverse()){x^=x>>128n;x=((x-C)&M)*k&M}return x};
+const toN=a=>BigInt('0b'+a.join('')),toA=n=>[...n.toString(2).padStart(256,'0')].map(Number);
+const fmt=n=>{const c=n&63n,b=n>>6n&31n,s=n>>11n&7n,w=n>>14n&3n;return[(n>>16n).toString(36),w+1n,s+1n,b+1n,c+1n].join('-')};
+const parse=t=>{const m=t.trim().toLowerCase().replace(/^#/,'').match(/^([0-9a-z]{1,47})-(\d+)-(\d+)-(\d+)-(\d+)$/);if(!m)return null;let r=0n;for(const ch of m[1])r=r*36n+BigInt(parseInt(ch,36));const v=m.slice(2).map(Number);if(r>>240n||v.some((x,i)=>x<1||x>[4,8,32,64][i]))return null;return r<<16n|BigInt(v[0]-1)<<14n|BigInt(v[1]-1)<<11n|BigInt(v[2]-1)<<6n|BigInt(v[3]-1)};
+//END
+const $=i=>document.getElementById(i),R=Math.random;
+const half={Cat:'.#...... .##..... .###.... .####... .####### .#...... #....... #..##... #..##... #....... #......# #.##...# #...#.#. .#...#.. ..#..... ...#####',Heart:'........ ..###... .#####.. #######. ######## ######## ######## ######## .####### ..###### ...##### ....#### .....### ......## .......# ........',Smile:'.....### ...##... ..#..... .#...... .#...... #...##.. #...##.. #....... #....... #..#.... #...#... .#...### .#...... ..#..... ...##... .....###',Tree:'.......# ......## .......# .....### ....#### ......## ...##### ..###### .....### ..###### .####### ....#### .####### ######## .......# .......#',Skull:'........ ...##### ..###### .####### .####### .#...### .#...### .#...### .######. ..#####. ...##### ....#.#. ....#.#. ....#### ........ ........'};
+const known=Object.entries(half).map(([n,s])=>[n,s.split(' ').flatMap(r=>{const a=[...r].map(c=>+(c=='#'));return[...a,...a.slice().reverse()]})]);
+const font={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'65555',O:'75557',P:'65644',Q:'25563',R:'65655',S:'34216',T:'72222',U:'55557',V:'55552',W:'55775',X:'55255',Y:'55222',Z:'71247',0:'75557',1:'26227',2:'61247',3:'61216',4:'55711',5:'74616',6:'34757',7:'71122',8:'75757',9:'75716'};
+let mus=null,a=known[0][1].slice(),hist=[],cur=[7,7],kept=[];
+try{kept=JSON.parse(localStorage.getItem('dots-kept')||'[]').filter(x=>typeof x=='string'&&parse(x)!==null)}catch{}
+const bd=$('board');bd.innerHTML='<i></i>'.repeat(256);const cells=[...bd.children];
+const say=t=>$('msg').textContent=t;
+const thumb=p=>'<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="'+p.map((v,i)=>v?`M${i%16} ${i>>4}h1v1h-1z`:'').join('')+'"/></svg>';
+let addr='';
+const paint=()=>cells.forEach((c,i)=>{c.classList.toggle('on',!!a[i]);c.classList.toggle('cur',i==cur[1]*16+cur[0])});
+const showKnown=()=>{$('known').innerHTML=[...known,...kept.map(k=>['Kept',toA(unmix(parse(k)))])].map(([n,p],i)=>`<button data-k="${i}">${thumb(p)}${n}</button>`).join('');mus?.hang()};
+const settle=()=>{paint();const n=toN(a),x=mix(n);addr=fmt(x);const[r,w,s,b,c]=addr.split('-');
+ $('addr').textContent=`Room ${r}, wall ${w}, shelf ${s}, box ${b}, card ${c}`;$('num').textContent=n.toString();
+ const st=(x>>3n)<<3n;$('near').innerHTML=[0,1,2,3,4,5,6,7].map(i=>{const y=st+BigInt(i);return`<button data-a="${fmt(y)}" class="${y==x?'here':''}">${thumb(toA(unmix(y)))}Card ${(y&63n)+1n}</button>`}).join('');
+ try{if(location.hash!='#'+addr)location.replace('#'+addr)}catch{}};
+const set=(p,t='')=>{hist.push(a);if(hist.length>200)hist.shift();a=p.slice();settle();say(t)};
+const open=t=>{const n=parse(t);if(n===null)return false;if(fmt(n)!=addr)set(toA(unmix(n)));return true};
+// drawing
+let ink=null,last=null;
+const at=e=>{const p=cells[0].getBoundingClientRect(),q=cells[255].getBoundingClientRect(),f=(v,a1,b1)=>Math.max(0,Math.min(15,Math.round((v-a1)/(b1-a1)*15)));return[f(e.clientX,p.left+p.width/2,q.left+q.width/2),f(e.clientY,p.top+p.height/2,q.top+q.height/2)]};
+const line=(p,q)=>{const n=Math.max(Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]),1);for(let i=0;i<=n;i++)a[Math.round(p[1]+(q[1]-p[1])*i/n)*16+Math.round(p[0]+(q[0]-p[0])*i/n)]=ink;paint()};
+bd.addEventListener('pointerdown',e=>{if(e.button||ink!==null)return;hist.push(a);a=a.slice();last=cur=at(e);ink=1-a[cur[1]*16+cur[0]];try{bd.setPointerCapture(e.pointerId)}catch{}line(last,last)});
+bd.addEventListener('pointermove',e=>{if(ink===null)return;const p=at(e);line(last,p);last=p});
+for(const t of['pointerup','pointercancel'])bd.addEventListener(t,()=>{if(ink!==null){ink=null;settle();say('')}});
+bd.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){cur=[cur[0]+d[0]+16&15,cur[1]+d[1]+16&15];paint();e.preventDefault()}else if(e.key=='Enter'||e.key==' '){const p=a.slice();p[cur[1]*16+cur[0]]^=1;set(p);e.preventDefault()}});
+// pulling
+const pulls={any:()=>a.map(()=>+(R()<.5)),
+creature:()=>{let g=Array.from({length:256},(_,i)=>{const x=i%16,y=i>>4;return x<8&&x>1&&y>1&&y<14?+(R()<.36+x*.045):0});const full=()=>g.map((v,i)=>i%16<8?v:g[(i>>4)*16+15-i%16]);g=full();
+ g=g.map((v,i)=>{const x=i%16,y=i>>4;let n=0;for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)if((p||q)&&x+p>=0&&x+p<16&&y+q>=0&&y+q<16)n+=g[(y+q)*16+x+p];return+(n>4||(v&&n>2))});
+ const ey=5+Math.floor(R()*3),ex=4+Math.floor(R()*2);for(let y=ey-1;y<ey+3;y++)for(let x=ex-1;x<9;x++)g[y*16+x]=1;g[ey*16+ex]=g[ey*16+ex+1]=g[(ey+1)*16+ex]=g[(ey+1)*16+ex+1]=0;return full()},
+tune:()=>{const g=Array(256).fill(0);let y=5+Math.floor(R()*5);for(let x=0;x<16;x++){if(R()<.8){g[y*16+x]=1}if(R()<.65)y=Math.max(1,Math.min(11,y+Math.floor(R()*5)-2));if(x%4==0)g[(12+Math.floor(R()*4))*16+x]=1}return g}};
+$('pull').onclick=()=>set(pulls[$('aisle').value]());
+$('undo').onclick=()=>{if(hist.length){a=hist.pop();settle();say('')}else say('Nothing to undo.')};
+$('clear').onclick=()=>set(Array(256).fill(0));$('inv').onclick=()=>set(a.map(v=>1-v));
+$('keep').onclick=()=>{if(kept.includes(addr))return say('Already kept.');kept.push(addr);showKnown();try{localStorage.setItem('dots-kept',JSON.stringify(kept));say('Kept. It is under "Things you\'d recognise".')}catch{say('Kept until you close this page.')}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(addr);say('Address copied.')}catch{$('go').value=addr;$('go').select();say('Copy it from the address box.')}};
+$('wform').onsubmit=e=>{e.preventDefault();const w=[...$('word').value.toUpperCase()].filter(c=>font[c]).slice(0,8);if(!w.length)return say('Type letters or numbers first.');const g=Array(256).fill(0),rows=w.length>4?[w.slice(0,4),w.slice(4)]:[w];rows.forEach((r,k)=>{const x0=(17-r.length*4)>>1,y0=rows.length>1?2+k*7:5;r.forEach((c,j)=>[...font[c]].forEach((d,y)=>{for(let b=0;b<3;b++)if(d>>(2-b)&1)g[(y0+y)*16+x0+j*4+b]=1}))});set(g,w.join('')+' was already here.')};
+$('gform').onsubmit=e=>{e.preventDefault();say(open($('go').value)?'Here it is.':'That address doesn\'t exist. It should look like: '+addr)};
+$('photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();try{im.src=u;await im.decode();const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d'),s=Math.min(im.naturalWidth,im.naturalHeight);x.fillStyle='#fff';x.fillRect(0,0,16,16);x.imageSmoothingQuality='high';x.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,16,16);const d=x.getImageData(0,0,16,16).data,l=Array.from({length:256},(_,i)=>d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11),m=l.reduce((p,q)=>p+q)/256;set(l.map(v=>+(v<m)),'Your photo was already here. Invert swaps light and dark.')}catch{say('That file would not open as a picture.')}URL.revokeObjectURL(u);e.target.value=''};
+$('near').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.a)};
+$('known').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.k;set(i<known.length?known[i][1]:toA(unmix(parse(kept[i-known.length]))));bd.scrollIntoView({block:'center'})};
+// sound
+let ac,out,timer,step=0,next=0,queue=[];
+const freq=y=>{const k=15-y;return 110*2**((Math.floor(k/5)*12+[0,3,5,7,10][k%5])/12)};
+const note=(f,t,len,g)=>{const w=$('voice').value,o=ac.createOscillator(),v=ac.createGain(),l=ac.createBiquadFilter();o.type=w;o.frequency.value=f;l.frequency.setValueAtTime(w=='sawtooth'?2600:6000,t);l.frequency.exponentialRampToValueAtTime(700,t+len);const end=t+len+(w=='sine'?.5:.12);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g*(w=='sawtooth'?.5:1),t+.008);v.gain.exponentialRampToValueAtTime(.0005,end);o.connect(l).connect(v).connect(out);o.start(t);o.stop(end+.02)};
+const tick=()=>{const d=30/$('bpm').value;while(next<ac.currentTime+.12){const on=[];for(let y=0;y<16;y++)if(a[y*16+step]&&(!step||!a[y*16+step-1])){let n=1;while(step+n<16&&a[y*16+step+n])n++;on.push([y,n])}for(const[y,n]of on)note(freq(y),next,n*d,.32/Math.sqrt(on.length));queue.push([step,next]);step=step+1&15;next+=d}};
+const mark=s=>{mus?.mark(s);mus?.playing(!!timer);cells.forEach((c,i)=>c.classList.toggle('now',i%16==s))};
+const frame=()=>{if(!timer)return;let s=null;while(queue.length&&queue[0][1]<=ac.currentTime)s=queue.shift()[0];if(s!==null)mark(s);requestAnimationFrame(frame)};
+const stop=()=>{clearInterval(timer);timer=0;queue=[];mark(-1);$('play').textContent='Play'};
+$('play').onclick=async()=>{if(timer)return stop();try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createDynamicsCompressor();out.connect(ac.destination)}await ac.resume();step=0;next=ac.currentTime+.06;timer=setInterval(tick,25);$('play').textContent='Stop';frame()}catch{say('Sound is not available here.')}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)stop()});
+addEventListener('hashchange',()=>{const n=parse(location.hash);if(n===null||fmt(n)==addr)return;open(location.hash);if(mus&&!$('mus').inert)mus.goAddr(addr)});
+// world
+const initMuseum=()=>{
+const cv=$('view'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,T=16;
+const mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');f((col,a1,b1,w1=1,h1=1)=>{x.fillStyle=col;x.fillRect(a1,b1,w1,h1)},x);return c};
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const ell=(r,c,x,y,a1,b1)=>{for(let j=-b1;j<=b1;j++){const w=Math.round(a1*Math.sqrt(1-(j*j)/((b1+.5)**2)));r(c,x-w,y+j,w*2,1)}};
+const stamp=(r,p,x,y,s,on,off)=>p.forEach((v,i)=>{const c=v?on:off;if(c)r(c,x+i%16*s,y+(i>>4)*s,s,s)});
+const INK='#2b1a33';
+// people
+const person=(hair,skin,shirt,legs,bot)=>{const o={};for(const d of['down','up','left','right'])o[d]=[0,1,2].map(f=>mk(16,22,(r,x)=>{
+ if(d=='left'){x.translate(16,0);x.scale(-1,1)}const sd2=d=='left'||d=='right',a1=f==1?-1:0,b1=f==2?-1:0;
+ r('#00000038',3,20,10,2);
+ if(sd2){r(INK,5-(f==1?2:0),16,4,5);r(INK,8+(f==2?2:0)-(f==0?1:0),16,4,5);r(legs,6-(f==1?2:0),16,2,4);r(legs,9+(f==2?2:0)-(f==0?1:0),16,2,4);r(INK,4,10,8,8);r(shirt,5,11,6,6);r(skin,7,13+(f?1:0),2,3)}
+ else{r(INK,4,16+a1,4,5);r(INK,8,16+b1,4,5);r(legs,5,16+a1,2,4);r(legs,9,16+b1,2,4);r(INK,3,10,10,8);r(shirt,4,11,8,6);r(INK,2,11,2,5);r(INK,12,11,2,5);r(skin,2,14+a1,1,2);r(skin,13,14+b1,1,2)}
+ r(INK,3,0,10,11);r(INK,2,2,12,8);
+ if(bot){r(hair,3,2,10,7);r(hair,4,1,8,9);if(d!='up'){r(INK,sd2?6:4,4,sd2?7:8,4);r('#7df9d0',sd2?8:5,5,2,2);if(!sd2)r('#7df9d0',9,5,2,2);else r('#7df9d0',11,5,1,2)}r('#ff5d7e',7,0,2,1)}
+ else{r(skin,3,3,10,6);r(skin,4,2,8,8);if(d=='up'){r(hair,3,2,10,6);r(hair,4,1,8,8)}else if(sd2){r(hair,3,2,9,3);r(hair,4,1,8,1);r(hair,3,4,4,4);r(INK,10,6,1,2)}else{r(hair,3,2,10,3);r(hair,4,1,8,1);r(hair,3,4,1,3);r(hair,12,4,1,3);r(INK,5,6,1,2);r(INK,10,6,1,2);r('#f08a86',4,8,1,1);r('#f08a86',11,8,1,1)}}}));return o};
+const hero=person('#3a2430','#c98a5e','#e8336d','#3b4a8c');
+// scenery
+const benchS=mk(32,16,r=>{r('#00000030',2,13,28,3);r(INK,1,3,30,8);r('#f7efe2',2,4,28,4);r('#d8c7b4',2,8,28,2);r(INK,3,11,4,4);r(INK,25,11,4,4)});
+const plant=mk(16,26,r=>{r('#00000030',2,23,12,3);ell(r,INK,8,9,8,8);ell(r,'#3fa163',8,9,7,7);ell(r,'#7fd383',6,6,3,3);r(INK,3,15,10,10);r('#ffc94a',4,16,8,8);r('#e09c2b',4,21,8,3)});
+const easel=mk(32,40,r=>{r('#00000030',3,36,26,4);r(INK,5,26,3,13);r(INK,24,26,3,13);r(INK,3,0,26,28);r('#d9a566',4,1,24,26);r('#fff6ec',6,3,20,20);stamp(r,known[1][1],8,5,1,'#e8336d')});
+// maps
+const grid=(w,h,v=0)=>({w,h,b:new Uint8Array(w*h).fill(v),objs:[],npc:[],act:new Map(),exit:new Map(),grass:new Set()});
+const K=(x,y)=>x+','+y,blk=(m,x,y,w=1,h=1,v=1)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&j>=0&&i<m.w&&j<m.h)m.b[j*m.w+i]=v};
+const obj=(m,img,x,y,base)=>m.objs.push({img,x,y,base:base??y+img.height});
+const act=(m,x,y,w,h,fn)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)m.act.set(K(i,j),fn)};
+// shared indoor pieces
+const floorIn=(r,w,h,a1,b1,c1)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){r((x+y)&1?a1:b1,x*T,y*T,T,T);r(c1,x*T,y*T+15,T,1);r(c1,x*T+15,y*T,1,T)}};
+const wallH=(r,x,y,w,h,c,d)=>{r(INK,x*T,y*T,w*T,h*T);r(c,x*T,y*T+5,w*T,h*T-12);r('#fff1e2',x*T,y*T,w*T,4);for(let i=0;i<w*2;i++)r(d,x*T+i*8+3,y*T+9,1,h*T-18);r('#8a3a56',x*T,(y+h)*T-7,w*T,6);r('#00000028',x*T,(y+h)*T,w*T,4)};
+// stacks
+const S=grid(22,41),CX=48,CY=w=>(3+7*w)*T+16;let room=0n;const RM=1n<<240n,tint=['#e8517a','#ffc94a','#46ad66','#4fa8dd','#b277d6','#ff9a62','#f7efe2'];
+S.bg=mk(S.w*T,S.h*T,r=>{floorIn(r,22,41,'#b98058','#c48b61','#a46f4a');r('#7d2a4c',4*T,32*T,14*T,7*T);r('#c0446d',4*T+3,32*T+3,14*T-6,7*T-6);for(let i=0;i<27;i++)for(let j=0;j<13;j++)if((i+j)%2)r('#d4668a',4*T+8+i*8,32*T+8+j*8,3,3);wallH(r,0,0,22,3,'#5b4a82','#4e3f72');r(INK,0,0,6,41*T);r(INK,22*T-6,0,6,41*T);r(INK,0,40*T,22*T,T);for(const x of[0,21]){r('#ffc94a',x*T,8*T-3,T,38);r('#4a2a52',x*T,8*T,T,32)}
+ for(let w=0;w<4;w++){const y=(3+7*w)*T;r('#00000030',CX-6,y+80,268,6);r(INK,CX-7,y,270,82);r('#7a4a32',CX-5,y+2,266,78);r('#a8734a',CX-5,y+2,266,5);r('#3b2230',CX,y+15,256,65);r('#ffc94a',CX+116,y+4,24,9);r(INK,CX+117,y+5,22,7);for(let i=0;i<=w;i++)r('#ffc94a',CX+120+i*4,y+7,2,3)}
+ ell(r,INK,18*T+8,30*T+8,13,9);ell(r,'#7df9d0',18*T+8,30*T+8,11,7);ell(r,'#4a2a52',18*T+8,30*T+8,7,4);ell(r,'#7df9d0',18*T+8,30*T+8,3,1)});
+blk(S,0,0,22,3);blk(S,0,0,1,41);blk(S,21,0,1,41);blk(S,0,40,22,1);for(const x of[0,21])blk(S,x,8,1,2,0);for(let w=0;w<4;w++)blk(S,2,3+7*w,18,5);
+const bw=mk(256,4*64,()=>{});
+const loadRoom=q=>{room=((q%RM)+RM)%RM;const x=bw.getContext('2d');x.clearRect(0,0,256,256);let h=Number(room%9973n)+7;for(let i=0;i<1024;i++){h=(h*1103+i+13)%9973;const w=i>>8,s=i>>5&7,b=i&31,a1=b*8,b1=w*64+s*8;x.fillStyle=tint[(h>>3)%7];x.fillRect(a1,b1+1,7,6);x.fillStyle='#00000030';x.fillRect(a1,b1+5,7,2);x.fillStyle='#fff6ec';x.fillRect(a1+2,b1+2,3,2);x.fillStyle=INK;if(h&1)x.fillRect(a1+2,b1+2,1,1);if(h&2)x.fillRect(a1+3,b1+3,1,1);if(h&4)x.fillRect(a1+4,b1+2,1,1);x.fillStyle='#7a4a32';x.fillRect(a1,b1+7,8,1)}hud()};
+// three people, only in the room you start in
+const npc=(x,y,s,name,lines,dir)=>S.npc.push({x,y,px:x*T,py:y*T,s,name,lines,dir,d0:dir});
+npc(10,33,person('#cfd8e6','','#59627d','#59627d',1),'The librarian',['Every picture you can make from 256 dots is on these shelves. Nobody drew them. They are just every way the dots can be on or off.','Most of it is static. But your name is here. So is a face you love, and a face nobody has had yet.','Draw anything at the easel and I will walk you to it. It was here before you thought of it.'],'down');
+npc(6,36,person('#3a2430','#f1c39c','#4fa8dd','#3b4a8c'),'The one who stayed',['On or off. That is all there is in here. And somehow it is enough to make everything.','It scared me at first. If every picture already exists, what is left for me to make?','Then I noticed the shelves do not know which ones matter. They hold a heart and they hold noise, and treat them the same.','The meaning was never on the shelf. It shows up when someone stops and says: this one.'],'right');
+npc(15,36,person('#8c5a3c','#8d5a3c','#ffc94a','#3a2430'),'The one who left',['I went back outside and saw it everywhere. 26 letters, every book. 12 notes, most of the songs you know. 4 letters of DNA, every living thing.','A day is like that too. Small choices, on or off, and more possible lives than you could ever walk through.','You will not see them all. Nobody does. So it was never about having every option.','You pick one, and picking is what makes it yours.'],'left');
+const ST={x:17*T-8,y:32*T+8};blk(S,17,33,3,2);act(S,16,32,4,3,()=>say2('Beads',['256 beads, each one on or off. Wait a moment and they become something else.']));
+obj(S,easel,2*T,33*T-8);blk(S,2,34,2,1);act(S,2,33,2,2,()=>desk(true));
+obj(S,benchS,4*T+8,38*T-4);blk(S,4,38,3,1);obj(S,benchS,15*T+8,38*T-4);blk(S,15,38,3,1);
+for(const[x,y]of[[1,39],[20,39],[1,31],[20,31]]){obj(S,plant,x*T,y*T-10);blk(S,x,y)}
+// travel
+let M=S,home=0n;const P={x:10,y:36,px:160,py:576,dir:'up',t:1,fx:10,fy:36};let path=[],after=null,busy=false,hold=null,trip=0,step=0;
+const put=(m,x,y,d)=>{M=m;Object.assign(P,{x,y,fx:x,fy:y,px:x*T,py:y*T,dir:d||P.dir,t:1});path=[];after=null;hud()};
+const shade=async on=>{$('shade').style.opacity=on?1:0;await new Promise(q=>setTimeout(q,calm?5:230))};
+const warp=async f=>{busy=true;drop();path=[];after=null;await shade(1);f();await shade(0);busy=false};
+const anyRoom=()=>{let q=0n;for(let i=0;i<8;i++)q=q<<30n|BigInt(Math.floor(R()*2**30));return q};
+for(const y of[8,9]){S.exit.set(K(0,y),()=>warp(()=>{loadRoom(room-1n);put(S,20,y,'left')}));S.exit.set(K(21,y),()=>warp(()=>{loadRoom(room+1n);put(S,1,y,'right')}))}
+S.exit.set(K(18,30),()=>warp(()=>{loadRoom(anyRoom());put(S,17,30,'left')}));
+const folk=()=>room==home?S.npc:[];const solid=(x,y)=>x<0||y<0||x>=M.w||y>=M.h||M.b[y*M.w+x]||folk().some(n=>n.x==x&&n.y==y);
+const D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+const route=(x,y)=>{const s=P.y*M.w+P.x,g=y*M.w+x,from=new Map([[s,-1]]),q=[s];for(let i=0;i<q.length&&!from.has(g);i++){const c=q[i],a1=c%M.w,b1=c/M.w|0;for(const[dx,dy]of Object.values(D)){const u=a1+dx,v=b1+dy,n=v*M.w+u;if(from.has(n)||solid(u,v)||(M.exit.has(K(u,v))&&n!=g))continue;from.set(n,c);q.push(n)}}if(!from.has(g))return null;const o=[];for(let c=g;c!=s;c=from.get(c))o.unshift([c%M.w,c/M.w|0]);return o};
+const go=(x,y,d,fn)=>{const p=route(x,y);if(!p)return false;path=p;after=()=>{if(d)P.dir=d;fn?.()};if(!p.length&&P.t>=1){const f=after;after=null;f()}return true};
+const goAct=(x,y,fn)=>{let best=null;for(const[d,[dx,dy]]of Object.entries(D))for(let k=1;k<4;k++){const u=x-dx*k,v=y-dy*k;if(solid(u,v)&&!(u==P.x&&v==P.y))continue;const p=route(u,v);if(p&&(!best||p.length<best[0]))best=[p.length,u,v,d];break}if(best)go(best[1],best[2],best[3],fn)};
+// cards and boxes
+const big=$('big'),bg2=big.getContext('2d');
+const drawBig=(p,col=-1)=>{bg2.fillStyle='#fff6ec';bg2.fillRect(0,0,144,144);for(let i=0;i<256;i++){const q=i%16,x=q*9,y=(i>>4)*9;if(q==col){bg2.fillStyle='#ffe58a';bg2.fillRect(x,y,9,9)}bg2.fillStyle=p[i]?(q==col?'#e8336d':INK):(q==col?'#ffd24a':'#f3dfd3');bg2.fillRect(x+1,y+1,7,7)}};
+let shown=null,boxAt=-1;
+const short=q=>{const t=q.toString(36);return t.length>12?t.slice(0,6)+'…'+t.slice(-4):t};
+const showCard=name=>{shown=a;$('tray').hidden=$('talk').hidden=true;$('cardname').textContent=name;$('cardaddr').textContent='Room '+short(parse(addr)>>16n)+', '+$('addr').textContent.split(', ').slice(1).join(', ');drawBig(a);big.hidden=false;big.className='';void big.offsetWidth;big.className='pop';$('cardbar').hidden=false;hud()};
+const drop=()=>{if(timer)stop();for(const n of S.npc)n.dir=n.d0;big.hidden=$('cardbar').hidden=$('tray').hidden=$('talk').hidden=true;shown=null;boxAt=-1;talkQ=[];hud()};
+const boxName=i=>`Wall ${(i>>8)+1}, shelf ${(i>>5&7)+1}, box ${(i&31)+1}`;
+const tray=i=>{boxAt=i;P.dir='up';const b=room<<16n|BigInt(i)<<6n;$('trayname').textContent=boxName(i);$('traycards').innerHTML=Array.from({length:64},(_,k)=>{const n=b|BigInt(k);return`<button data-a="${fmt(n)}" aria-label="Card ${k+1}">${thumb(toA(unmix(n)))}</button>`}).join('');$('traycards').scrollTop=0;$('tray').hidden=false;hud()};
+const goBox=(i,fn)=>go(3+((i&31)>>1),8+7*(i>>8),'up',fn);
+const goAddr=async t=>{const n=parse(t);if(n===null)return;open(t);const q=n>>16n,me=++trip;if(q!=room)await warp(()=>{loadRoom(q);put(S,10,30,'up')});const i=Number(n>>6n&1023n);goBox(i,()=>{boxAt=i;setTimeout(()=>{if(me!=trip||boxAt!=i)return;boxAt=i;showCard('Card '+((n&63n)+1n));boxAt=i},calm?0:800)})};
+const pickCase=w=>{const b=Math.max(0,Math.min(31,(P.x-3)*2));tray(w<<8|3<<5|b)};
+for(let w=0;w<4;w++)for(let x=2;x<20;x++)for(let y=0;y<5;y++)S.act.set(K(x,3+7*w+y),()=>pickCase(w));
+const move=d=>{if(boxAt<0)return;let w=boxAt>>8,s=boxAt>>5&7,b=boxAt&31;if(d=='l')b=(b+31)%32;if(d=='r')b=(b+1)%32;if(d=='u')s=(s+7)%8;if(d=='d')s=(s+1)%8;const i=w<<8|s<<5|b;Object.assign(P,{x:3+(b>>1)});P.fx=P.x;P.px=P.x*T;tray(i)};
+for(const d of'lrud')$('m'+d).onclick=()=>move(d);
+// talking
+const met=new Set();let talkQ=[],typing=0,full='';
+const line=()=>{full=talkQ.shift();clearInterval(typing);typing=0;let i=0;const o=$('talkt');if(calm){o.textContent=full;return}o.textContent='';typing=setInterval(()=>{o.textContent=full.slice(0,i+=2);if(i>=full.length){clearInterval(typing);typing=0}},24)};
+const say2=(who,l)=>{path=[];talkQ=l.slice();$('talkn').textContent=who;$('talk').hidden=false;line();hud()};
+const nextLine=()=>{if(typing){clearInterval(typing);typing=0;$('talkt').textContent=full}else if(talkQ.length)line();else drop()};
+$('talk').onclick=nextLine;
+const face={up:'down',down:'up',left:'right',right:'left'};
+const speak=n=>{n.dir=face[P.dir];met.add(n.name);say2(n.name,n.lines)};
+const press=()=>{if(busy)return;if(!$('talk').hidden)return nextLine();if(!$('cardbar').hidden||!$('tray').hidden)return;const[dx,dy]=D[P.dir];const x=P.x+dx,y=P.y+dy,n=folk().find(n=>n.x==x&&n.y==y);if(n)return speak(n);(M.act.get(K(x,y))||M.act.get(K(x+dx,y+dy)))?.()};
+const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3200)};let tt=0;
+let sg=known[1][1],sv=new Float32Array(256),beat=-1,sT=0;
+const hud=()=>{const open1=!$('cardbar').hidden||!$('tray').hidden||!$('talk').hidden;$('place').textContent='Room '+short(room);$('pad').hidden=$('keys').hidden=open1;$('btnA').hidden=open1&&$('talk').hidden;$('toS').hidden=room==home};
+// input
+const keys={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};const held=[];
+addEventListener('keydown',e=>{if($('mus').inert)return;const k=e.key.toLowerCase(),btn=e.target.tagName=='BUTTON';if(k=='escape')return drop();if(keys[k]){if(!$('tray').hidden){if(!btn||k.length>1)move(keys[k][0]);e.preventDefault();return}if(!held.includes(keys[k]))held.push(keys[k]);e.preventDefault()}else if((k==' '||k=='enter'||k=='e')&&!(btn&&k!='e')&&!e.repeat){press();e.preventDefault()}});
+addEventListener('keyup',e=>{const i=held.indexOf(keys[e.key.toLowerCase()]);if(i>=0)held.splice(i,1)});addEventListener('blur',()=>held.length=0);
+const pad=$('pad'),pm=e=>{const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;hold=Math.hypot(x,y)<10?null:Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');pad.dataset.d=hold||''},pu=()=>{hold=null;pad.dataset.d=''};
+pad.addEventListener('pointerdown',e=>{try{pad.setPointerCapture(e.pointerId)}catch{}pm(e)});pad.addEventListener('pointermove',e=>{if(hold)pm(e)});pad.addEventListener('pointerup',pu);pad.addEventListener('pointercancel',pu);
+$('btnA').onclick=press;$('trayx').onclick=$('cardx').onclick=()=>drop();
+$('toS').onclick=()=>{trip++;warp(()=>{loadRoom(home);put(S,10,36,'up')})};
+$('traycards').onclick=e=>{const b=e.target.closest('button');if(b){const i=boxAt;open(b.dataset.a);showCard('Card '+b.dataset.a.split('-')[4]);boxAt=i}};
+$('cardplay').onclick=()=>{$('play').onclick()};
+$('cardkeep').onclick=()=>{$('keep').onclick();toast(kept.includes(addr)?'Kept. It is saved at the easel.':'Could not keep it.')};
+$('cardedit').onclick=()=>desk(true);
+let sc=3,cam=[0,0];
+const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;sc=w<620?2:w<1300?3:4;cv.width=Math.ceil(w/sc);cv.height=Math.ceil(h/sc)};const ro=new ResizeObserver(size);ro.observe(cv);
+cv.addEventListener('pointerdown',e=>{if(busy)return;trip++;if(!$('talk').hidden)return nextLine();if(!$('cardbar').hidden||!$('tray').hidden)drop();const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)/sc+cam[0],Y=(e.clientY-r.top)/sc+cam[1],x=Math.floor(X/T),y=Math.floor(Y/T);if(P.t<1)path=[];
+ {const w=Math.floor((Y-64)/112),s=Math.floor((Y-CY(w))/8),b=Math.floor((X-CX)/8);if(w>=0&&w<4&&s>=0&&s<8&&b>=0&&b<32){const i=w<<8|s<<5|b;goBox(i,()=>tray(i));return}}
+ const n=folk().find(n=>Math.abs(X-n.px-8)<9&&Y>n.py-8&&Y<n.py+17);if(n)return goAct(n.x,n.y,()=>{const[dx,dy]=D[P.dir];if(n.x==P.x+dx&&n.y==P.y+dy)speak(n)});
+ const f=M.act.get(K(x,y));if(f)return goAct(x,y,f);if(!solid(x,y))go(x,y)});
+// run
+const arrive=()=>{const k=K(P.x,P.y),ex=M.exit.get(k);if(ex){path=[];after=null;ex();return}if(!path.length&&after){const f=after;after=null;f()}};
+const tryStep=d=>{const[dx,dy]=D[d];P.dir=d;if(solid(P.x+dx,P.y+dy))return false;Object.assign(P,{fx:P.x,fy:P.y,x:P.x+dx,y:P.y+dy,t:0});step^=1;return true};
+const free=()=>!busy&&$('cardbar').hidden&&$('tray').hidden&&$('talk').hidden;
+const tickM=(dt,t)=>{
+ if(P.t<1){P.t=Math.min(1,P.t+dt*6.2);P.px=(P.fx+(P.x-P.fx)*P.t)*T;P.py=(P.fy+(P.y-P.fy)*P.t)*T;if(P.t==1)arrive()}
+ if(P.t==1&&free()){const d=hold||held[held.length-1];if(d){path=[];after=null;trip++;tryStep(d)}else if(path.length){const[x,y]=path[0],d2=x>P.x?'right':x<P.x?'left':y>P.y?'down':'up';if(tryStep(d2))path.shift();else{path=[];after=null}}}
+ if(!calm&&beat<0&&(sT+=dt)>3.6){sT=0;sg=R()<.35?known[R()*known.length|0][1]:pulls.creature()}
+ draw(t)};
+const draw=t=>{const W=cv.width,Hh=cv.height,mw=M.w*T,mh=M.h*T,c=(p,v,m)=>m<=v?-Math.floor((v-m)/2):Math.max(0,Math.min(m-v,Math.round(p-v/2)));cam=[c(P.px+8,W,mw),c(P.py+(shown||boxAt>=0?60:8),Hh,mh+(W<230?84:0))];
+ cx.fillStyle='#2b1a33';cx.fillRect(0,0,W,Hh);cx.save();cx.translate(-cam[0],-cam[1]);cx.drawImage(M.bg,0,0);const r=(k,...z)=>{cx.fillStyle=k;cx.fillRect(...z)};
+ if(M==S){for(let w=0;w<4;w++)cx.drawImage(bw,0,w*64,256,64,CX,CY(w),256,64);if(boxAt>=0){const x=CX+(boxAt&31)*8,y=CY(boxAt>>8)+(boxAt>>5&7)*8,o=Math.sin(t*9)>0?1:0;r('#ffffff',x-2-o,y-1-o,11+o*2,1);r('#ffffff',x-2-o,y+7+o,11+o*2,1);r('#ffffff',x-2-o,y-1-o,1,9+o*2);r('#ffffff',x+8+o,y-1-o,1,9+o*2);const b=y-9-o*2;r(INK,x-1,b-1,9,5);r('#ffe58a',x,b,7,2);r(INK,x+1,b+4,5,2);r('#ffe58a',x+2,b+2,3,2);r('#ffe58a',x+3,b+4,1,1)}}
+ const list=M.objs.map(o=>[o.base,()=>cx.drawImage(o.img,o.x,o.y)]);
+ list.push([ST.y+47,()=>{r('#00000030',ST.x,ST.y+44,50,5);r(INK,ST.x,ST.y+32,48,16);r('#fff1e2',ST.x+1,ST.y+33,46,8);r('#d8c7b4',ST.x+1,ST.y+41,46,6);for(let i=0;i<256;i++){const q1=i%16,v=sv[i]+=(sg[i]-sv[i])*.1;if(v>.15){const z=v>.6?3:2,y=ST.y-18+(i>>4)*3+Math.round(Math.sin(t*2+q1*.5));r(q1==beat?'#ffc94a':v>.6?'#e8336d':'#ff9fb9',ST.x+q1*3,y,z,z)}}}]);
+ const man=(s,d,f,x,y)=>cx.drawImage(s[d][f],Math.round(x),Math.round(y)-7);
+ for(const n of folk())list.push([n.py+15,()=>{man(n.s,n.dir,0,n.px,n.py);if(!met.has(n.name)){const y=n.py-18+(Math.sin(t*4)>0?1:0);r(INK,n.px+3,y,10,9);r('#fffaf0',n.px+4,y+1,8,7);r('#e8336d',n.px+7,y+2,2,3);r('#e8336d',n.px+7,y+6,2,1)}}]);
+ list.push([P.py+15.5,()=>{man(hero,P.dir,P.t<1&&P.t>.15&&P.t<.8?1+step:0,P.px,P.py);}]);
+ list.sort((p,q1)=>p[0]-q1[0]).forEach(z=>z[1]());
+ if(path.length){const[x,y]=path[path.length-1],o=t*4&1;r('#ffffff',x*T+2-o,y*T+2-o,4,1);r('#ffffff',x*T+2-o,y*T+2-o,1,4);r('#ffffff',x*T+10+o,y*T+13+o,4,1);r('#ffffff',x*T+13+o,y*T+10+o,1,4)}
+ cx.restore()};
+let lt=0;const loop=now=>{requestAnimationFrame(loop);if($('mus').inert||document.hidden)return;const dt=Math.min(.05,(now-lt)/1000||.016);lt=now;tickM(dt,now/1000)};
+home=parse(addr)>>16n;loadRoom(home);size();requestAnimationFrame(loop);hud();
+return{hang(){},goAddr,drop,mark:s=>{beat=s;if(shown){drawBig(a,s);if(s>=0)sg=a}},playing:p=>$('cardplay').textContent=p?'Stop':'Play it'}};
+const view=v=>{if(!mus)v=v||'draw';$('desk').hidden=v!='draw';$('theory').hidden=v!='theory';$('mus').inert=!!v;if(v){mus?.drop();$('desk').scrollTop=$('theory').scrollTop=0}else if(timer)stop();if(v=='theory'){if(timer)stop();$('thp').innerHTML=thumb(a);$('tha').textContent=$('addr').textContent}},desk=on=>view(on?'draw':'');
+$('toD').onclick=()=>view('draw');$('toT').onclick=()=>view('theory');document.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>view(x.dataset.v));
+{const sq=(p,n)=>`<svg viewBox="0 0 ${n} ${n}" aria-hidden="true"><path fill="#2b1a33" d="${p.map((v,i)=>v?`M${i%n} ${i/n|0}h1v1h-1z`:'').join('')}"/></svg>`;
+$('all16').innerHTML=Array.from({length:16},(_,i)=>sq([8,4,2,1].map(k=>i&k),2)).join('');
+$('grow').innerHTML=[['2 by 2','16',2],['3 by 3','512',5],['4 by 4','65,536',9],['5 by 5','33,554,432',14],['16 by 16','about 1 with 77 zeros',100]].map(([n,t,w])=>`<div>${n}<b style="width:${w}%">${t}</b></div>`).join('');
+const at0=23+Math.floor(R()*20);$('hunt').innerHTML=Array.from({length:60},(_,i)=>`<button data-i="${i}" aria-label="Card ${i+1}">${sq(i==at0?known[1][1]:a.map(()=>+(R()<.5)),16)}</button>`).join('');
+$('hunt').onclick=e=>{const x=e.target.closest('button');if(!x)return;const ok=+x.dataset.i==at0;if(ok)x.className='hit';$('huntm').textContent=ok?'You found it, and the library had no idea it was special. You did that part.':'Static. It has an address too, just like the heart.'};
+$('steps').innerHTML=['WORD','WORE','GORE','GONE','GENE'].map((w,i,l)=>`<b>${[...w].map((c,k)=>`<i class="${i&&l[i-1][k]!=c?'c':''}">${c}</i>`).join('')}</b>`).join('<span aria-hidden="true">→</span>');
+$('pieces').innerHTML=[['26 letters','every book in English, and every one not written'],['4 letters of DNA','the instructions for every known living thing'],['12 notes','most of the songs you know'],['2 states, on and off','every photo, film and app on your phone']].map(([p,t])=>`<div><b>${p}</b><span>${t}</span></div>`).join('');
+$('half').innerHTML=Array.from({length:9},(_,i)=>`<i style="flex:${2**(9-i)};background:${i%2?'#ffc94a':'#e8517a'}"></i>`).join('')+'<i style="flex:1;border:0"></i>'}
+$('toA').onclick=()=>{if(timer)stop();desk(false);mus.goAddr(addr)};
+const ids=['word','go','aisle','voice','bpm'],hot=window.claude?.hot;
+hot?.snapshot?.(()=>({addr,view:$('mus').inert?($('desk').hidden?'theory':'draw'):'',f:ids.map(i=>$(i).value)}));
+const start=d=>{d=d||{};d.f?.forEach((v,i)=>$(ids[i]).value=v);const n=parse(d.addr||location.hash);if(n!==null)a=toA(unmix(n));const sent=!d.addr&&n!==null;settle();showKnown();
+ try{mus=initMuseum();if(d.view)view(d.view);else if(sent)mus.goAddr(addr)}catch(e){console.error(e);desk(true);document.querySelectorAll('[data-v=]').forEach(x=>x.hidden=true)}};
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script></body></html>
